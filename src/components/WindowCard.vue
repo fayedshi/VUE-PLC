@@ -1,13 +1,13 @@
 <template>
-    <el-card class="window-card" shadow="hover" :body-style="{ padding: '12px' }">
+    <el-card class="window-card" shadow="hover" :body-style="{ padding: '14px' }">
         <!-- 卡片头部：窗户编号及状态 -->
         <template #header v-if="'fan' in data">
             <div class="card-header">
                 <span class="title">
-                    <el-icon>
+                    <el-icon class="title-icon">
                         <Compass />
-                        <!-- </el-icon>{{ data.blower ? '门' : '窗' }} #{{ seqNo }} -->
-                    </el-icon>窗 #{{ seqNo }}
+                    </el-icon>
+                    <span>窗 #{{ seqNo }}</span>
                 </span>
                 <el-tag :class="['status-badge', `status-${data.status}`]" size="small">
                     {{ formatStatus('window', data.status) }}
@@ -15,11 +15,10 @@
             </div>
         </template>
 
-
-        <!-- 1. 窗体控制 -->
-        <div class="control-row" v-if="'fan' in data">
-            <!-- <span class="label">窗体动作:</span> -->
-            <el-button-group size="small">
+        <!-- 1. 主设备：窗体控制 -->
+        <div class="control-row">
+            <!-- <span class="section-label">窗体控制</span> -->
+            <el-button-group size="small" class="full-btn-group">
                 <el-button :type="data.blower ? 'primary' : 'success'" :disabled="[1, 4].includes(data.status)"
                     @click="onControl('window', data.id, WindowActionEnum.OPEN)">开窗</el-button>
                 <el-button :disabled="checkDevState"
@@ -27,80 +26,54 @@
                 <el-button @click="onControl('window', data.id, WindowActionEnum.STOP)">停止</el-button>
             </el-button-group>
         </div>
-        <!-- 4. 空调控制 -->
-        <div v-else class="sub-device-section ac-section">
-            <div class=" sub-header">
-                <span class="sub-title">❄️ 空调 #{{ seqNo }}</span>
-                <el-tag :type="data.status == 1 ? 'success' : 'info'" size="small">
-                    {{ formatStatus('ac', data.status) }}
-                </el-tag>
+
+        <!-- 2. 附属设备：先阀门、后风机（符合粮库联锁操作顺序） -->
+        <div class="sub-devices-wrapper" v-if="data.valve || data.fan">
+            <!-- 阀门控制 -->
+            <div v-if="data.valve" class="sub-device-box">
+                <div class="dev-header">
+                    <span class="sub-title">⚙️阀门#{{ data.valve.index + 1 }}</span>
+                    <el-tag :class="['status-badge', `status-${data.valve.status}`]" size="small">
+                        {{ formatStatus('window', 0) }}
+                    </el-tag>
+                </div>
+                <div class="dev-actions">
+                    <el-button-group size="small" class="sub-btn-group">
+                        <el-button type="success" :disabled="data.valve.status == 1 || data.status != 4" plain
+                            @click="onControl('valve', data.valve.id, valveActionEnum.START)">开</el-button>
+                        <el-button type="warning" :disabled="data.valve.status != 3" plain
+                            @click="onControl('valve', data.valve.id, valveActionEnum.CLOSE)">关</el-button>
+                        <el-button type="info" plain
+                            @click="onControl('valve', data.valve.id, valveActionEnum.STOP)">停</el-button>
+                    </el-button-group>
+                </div>
             </div>
 
-            <el-button-group size="small">
-                <el-button type="warning" :disabled="data.status == 1" plain
-                    @click="onControl('ac', data.id, AcActionEnum.START)">开启</el-button>
-                <el-button type="info" plain @click="onControl('ac', data.id, AcActionEnum.STOP)">停止</el-button>
-            </el-button-group>
-        </div>
+            <div v-if="data.valve" class="divider"></div>
 
-        <!-- 2. 排风扇控制 (条件渲染) -->
-        <div v-if="data.fan" class="sub-device-section fan-section">
-            <div class="sub-header">
-                <div class="sub-header">
-                    <span class="sub-title">💨 排风扇 #{{ data.fan.index }}</span>
-                    <!-- <el-tag :type="data.fan.status === 1 ? 'success' : 'info'" size="small"> -->
+            <!-- 风机控制 -->
+            <div v-if="data.fan" class="sub-device-box">
+                <div class="dev-header">
+                    <span class="sub-title">🌀风机#{{ data.fan.index + 1 }}</span>
                     <el-tag :class="['status-badge', `status-${data.fan.status}`]" size="small">
                         {{ formatStatus('fan', data.fan.status) }}
                     </el-tag>
                 </div>
-                <el-button-group size="small" class="w-full">
-                    <el-button type="success" :disabled="data.fan.status == 1 || data.status != 4" plain
-                        @click="onControl('fan', data.fan.id, FanActionEnum.START)">开启</el-button>
-                    <!-- <el-button type="warning" plain
-                    @click="onControl('fan', data.fan.id, FanActionEnum.CLOSE)">关闭</el-button> -->
-                    <el-button type="info" plain
-                        @click="onControl('fan', data.fan.id, FanActionEnum.STOP)">停止</el-button>
-                </el-button-group>
 
-                <div class="sub-header">
-                    <span class="sub-title">⚙️ 阀门 #{{ data.fan.index }}</span>
-                    <!-- <el-tag :type="data.fan.status === 1 ? 'success' : 'info'" size="small"> -->
-                    <el-tag :class="['status-badge', `status-${data.fan.status}`]" size="small">
-                        {{ formatStatus('fan', data.fan.status) }}
-                    </el-tag>
+                <!-- 提示：若需严格限制“阀门全开后才允许开风机”，可在 disabled 中追加：|| (data.valve && data.valve.status != 1) -->
+                <div class="dev-actions">
+                    <el-button-group size="small" class="sub-btn-group">
+                        <el-button type="primary"
+                            :disabled="data.fan.status == 1 || data.status != 4 || data?.valve.status != 4" plain
+                            @click="onControl('fan', data.fan.id, fanActionEnum.FORWARD)">正</el-button>
+                        <el-button type="success"
+                            :disabled="data.fan.status == 2 || data.status != 4 || data?.valve.status != 4" plain
+                            @click="onControl('fan', data.fan.id, fanActionEnum.REVERSE)">反</el-button>
+                        <el-button type="info" plain
+                            @click="onControl('fan', data.fan.id, fanActionEnum.STOP)">停</el-button>
+                    </el-button-group>
                 </div>
-                <el-button-group size="small" class="w-full">
-                    <el-button type="success" :disabled="data.fan.status == 1 || data.status != 4" plain
-                        @click="onControl('fan', data.fan.id, FanActionEnum.START)">开启</el-button>
-                    <!-- <el-button type="warning" plain
-                    @click="onControl('fan', data.fan.id, FanActionEnum.CLOSE)">关闭</el-button> -->
-                    <el-button type="info" plain
-                        @click="onControl('fan', data.fan.id, FanActionEnum.STOP)">停止</el-button>
-                </el-button-group>
             </div>
-        </div>
-
-        <!-- 3. 风机控制 (条件渲染) -->
-        <div v-else-if="data.blower" class="sub-device-section blower-section">
-            <div class="sub-header">
-                <span class="sub-title">🌀 风机 #{{ data.blower.index }}</span>
-                <!-- <el-tag :type="getBlowerTagType(data.blower.status)" size="small"> -->
-                <el-tag :class="['status-badge', `status-${data.blower.status}`]" size="small">
-                    {{ formatStatus('blower', data.blower.status) }}
-                </el-tag>
-                <!-- <span :class="['status-badge', `status-${data.blower.status}`]">
-                    {{ formatStatus('blower', data.blower.status) }}
-                </span> -->
-            </div>
-
-            <el-button-group size="small">
-                <el-button type="primary" :disabled="data.blower.status == 1 || data.status != 4" plain
-                    @click="onControl('blower', data.blower.id, BlowerActionEnum.FORWARD)">正转</el-button>
-                <el-button type="success" :disabled="data.blower.status == 2 || data.status != 4" plain
-                    @click="onControl('blower', data.blower.id, BlowerActionEnum.REVERSE)">反转</el-button>
-                <el-button type="info" plain
-                    @click="onControl('blower', data.blower.id, BlowerActionEnum.STOP)">停止</el-button>
-            </el-button-group>
         </div>
     </el-card>
 </template>
@@ -110,7 +83,6 @@ import { Compass } from '@element-plus/icons-vue'
 import { useWindowControlStore, WindowActionEnum, AcState, FanActionEnum, BlowerActionEnum, AcActionEnum } from '../store/WindowControl'
 import { computed } from 'vue';
 import { number } from 'echarts';
-const MyAcState = AcState;
 const props = defineProps({
     data: { type: Object, required: true },
     seqNo: { typpe: number, required: false }
@@ -138,11 +110,6 @@ const formatStatus = (type, status) => {
     // console.log('status val:', statusVal)
     return statusVal
 }
-
-const isAcDevice = computed(() => {
-    console.log('ac: ', props.data, 'is ac:', props.data instanceof MyAcState)
-    return props.data instanceof AcState;
-});
 
 // check if window can shut
 const checkDevState = computed(() => {
@@ -172,78 +139,143 @@ const getBlowerTagType = (status) => {
     return 'info'
 }
 </script>
-
 <style scoped>
 .window-card {
-    margin-bottom: 20px;
-    background-color: aliceblue;
+    margin-bottom: 16px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+/* 压缩 el-card 默认过宽的 header 内边距 */
+:deep(.el-card__header) {
+    padding: 10px 14px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #edf2f7;
+}
+
+:deep(.el-card__body) {
+    /* width: 360px; */
+    padding: 10px 0px;
 }
 
 .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
 }
 
 .card-header .title {
-    font-weight: bold;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
+.title-icon {
+    color: #3b82f6;
+    font-size: 16px;
+}
+
+/* 窗体主控制行 */
 .control-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    background-color: #ffffff;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #eef2f6;
 }
 
-.label {
-    font-size: 14px;
-    color: #606266;
+.section-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
 }
 
-.sub-device-section {
-    margin-top: 15px;
-    padding-top: 12px;
-    border-top: 1px dashed #e4e7ed;
-}
-
-.sub-header {
+/* 附属设备容器 */
+.sub-devices-wrapper {
     display: flex;
-    justify-content: flex-start;
     align-items: center;
-    margin-bottom: 8px;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+    align-items: stretch;
+    gap: 10px;
+}
+
+/* 单个子设备区块：均分宽度 */
+.sub-device-box {
+    flex: 1;
+    min-width: 0;
+    /* 防止内容撑破 flex 子项 */
+    display: flex;
+    background-color: #ffffff;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid #eef2f6;
+
+    flex-direction: column;
+    justify-content: space-between;
+    /* flex-direction: column;时gap表示垂直距离 */
+    gap: 10px;
+}
+
+.dev-actions {
+    width: 100%;
+}
+
+.dev-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .sub-title {
-    font-size: 14px;
-    font-weight: 500;
-    color: #303133;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
 }
 
+/* 让子设备内的三个按钮等宽平铺，视觉更整齐 */
+.sub-btn-group {
+    display: flex;
+    width: 100%;
+}
+
+.sub-btn-group :deep(.el-button) {
+    flex: 1;
+    padding: 5px 4px;
+}
+
+/* 中间竖向分割线 */
+.divider {
+    width: 1px;
+    background-color: #1fad2b;
+    flex-shrink: 0;
+}
+
+/* 状态徽章样式 */
 .status-badge {
     font-size: 11px;
-    padding: 1px 4px;
-    /* border-radius: 3px; */
-    background: #f4f4f5;
-    color: #909399;
-    border: none !important;
-    /* 强制文字颜色为白色 */
-    /* color: #fff !important; */
-    /* 核心：强制覆盖 el-tag 的默认圆角为 3px */
+    height: 20px;
+    line-height: 18px;
+    padding: 0 6px;
     border-radius: 10px !important;
-
+    border: none !important;
+    font-weight: 500;
+    color: #909399;
 }
-
-
-
 
 .status-0 {
     background: #cfc8c3;
 }
+
 
 /*  开启 */
 .status-1 {

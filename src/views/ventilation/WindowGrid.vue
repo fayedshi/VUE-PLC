@@ -8,9 +8,9 @@
 
         <!-- 当有控制柜数据时，显示多标签页 -->
         <el-tabs v-if="store.cabinList && store.cabinList.length > 0" v-model="activeCabinetTab" type="border-card"
-            class="cabinet-tabs">
+            class="cabinet-tabs" @tab-change="handleTabChange">
             <!-- 循环生成控制柜 Tab -->
-            <el-tab-pane v-for="(windowList, index) in store.cabinList" :key="index" :label="`控制柜 ${index + 1}`"
+            <el-tab-pane v-for="(windowList, index) in store.cabinList" :key="index" :label="index==0?'南墙':'北墙'"
                 :name="index">
                 <!-- 每个控制柜内部的独立控制面板 -->
                 <div class="panel-box">
@@ -18,7 +18,7 @@
                     <!-- 局部面板头部：当前控制柜的模式切换 -->
                     <div class="panel-header">
                         <div class="category-title">
-                            <h3>模式切换</h3>
+                            <span>模式切换</span>
                         </div>
                         <!-- 绑定当前控制柜自己的控制模式 -->
                         <div class="btn-group">
@@ -34,7 +34,7 @@
                     </div>
 
                     <!-- 当前控制柜下的设备网格布局 -->
-                    <el-row :gutter="20" v-if="windowList && windowList.length > 0">
+                    <el-row :gutter="10" v-if="windowList && windowList.length > 0">
                         <el-col v-for="(item, index) in windowList" :key="item.id" :xs="24" :sm="12" :md="8" :lg="4">
                             <!-- 传入当前控制柜的设备数据 -->
                             <WindowCard :data="item" :seqNo="index + 1" @action="handleDeviceAction" />
@@ -76,6 +76,10 @@ const handleHouseChange = async () => {
     store.initWebSocket(selectedHouseIndex.value, activeCabinetTab.value)
 }
 
+const handleTabChange = ()=>{
+    store.initWebSocket(selectedHouseIndex.value, activeCabinetTab.value)
+}
+
 // 修改模式切换方法，传入 cabinetId 明确是要修改哪个柜子
 const switchMode = (type: string, address: string, mode: number, cabinetId: string) => {
     console.log(`控制柜 ${cabinetId} 切换模式为: ${mode}`)
@@ -85,7 +89,7 @@ const switchMode = (type: string, address: string, mode: number, cabinetId: stri
 
 // 拦截子组件动作并调用 Store
 const handleDeviceAction = async ({ type, id, action }) => {
-    await store.controlDevice(selectedHouseIndex.value, type, id, action)
+    await store.controlDevice(selectedHouseIndex.value,activeCabinetTab.value, type, id, action)
 }
 
 </script>
@@ -144,7 +148,7 @@ const handleDeviceAction = async ({ type, id, action }) => {
 }
 
 .category-title {
-    width: 90px;
+    width: 70px;
     flex-shrink: 0;
 }
 

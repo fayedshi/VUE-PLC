@@ -171,7 +171,7 @@ export const useWindowControlStore = defineStore('windowControl', () => {
         socket.onmessage = (event) => {
             // 解析后端传过来的 JSON 字符串
             const statesResp = JSON.parse(event.data);
-            console.log('devstate list: ', statesResp)
+            // console.log('devstate list: ', statesResp)
             // controlMode.value = devStatesObj.value?.['switch'][0]
             updateStatus(statesResp, ccIndex)
         };
@@ -192,38 +192,58 @@ export const useWindowControlStore = defineStore('windowControl', () => {
     const buildWindowList = ((config) => {
         let subConfig = config['mapping']
         let winSrcIds = subConfig?.['window_src'] || []
-        if (subConfig) {
-            delete subConfig.window_src
-        }
+        // if (subConfig) {
+        //     delete subConfig.window_src
+        // }
         console.log('winids:', winSrcIds)
         // const windowStateList = []
+        let windowRange = config['window'] || []
         const windowStateList = reactive<Record<number, WindowState>>({})
-        winSrcIds.forEach((winId: number, index: number) => {
-            const winState: WindowState = { id: winId, status: -1, fan: null, valve: null }
-            Object.keys(subConfig).forEach(key => {
-                const deviceType = key.substring(0, key.indexOf('_'))
-                let deviceId = -1
-                if (key.endsWith('_start')) {
-                    deviceId = subConfig[key] + index
-                } else if (key.endsWith('_list')) {
-                    let deviceList = subConfig[key]
-                    //todo: 这里 没有阀门的deviceId为-1，需要做处理
-                    deviceId = deviceList[index]
-                    //winState.fan ={id: deviceList[index], status: -1 }
+        const fanStart = subConfig['fan_start']
+        const valveList = subConfig['valve_list']
+        let i = 0, j = 0, valveIndex = 0;
+        for (let winId = windowRange[0]; winId <= windowRange[1]; winId++, i++) {
+            windowStateList[winId] = { id: winId, status: -1, index: i, fan: null, valve: null }
+            if (winId == winSrcIds[j]) {
+                windowStateList[winId]['fan'] = { id: fanStart + j, index: j, status: -1 }
+                if (valveList[j] != -1) {
+                    windowStateList[winId]['valve'] = { id: valveList[j], index: valveIndex++, status: -1 }
                 }
-                winState[deviceType] = { id: deviceId, status: -1 }
-            })
-            windowStateList[winId] = winState
-        })
-
-        // add nature windows
-        let windowIds = config['window'] || []
-        // for (let winId = windowIds[0]; winId <= windowIds[1]; winId++) {
-        windowIds.forEach((winId) => {
-            if (!windowStateList[winId]) {
-                windowStateList[winId] = { id: winId, status: -1, fan: null, valve: null }
+                j++
             }
-        })
+        }
+
+
+        // let devIndex = 0
+        // winSrcIds.forEach((winId: number, index: number) => {
+        //     const winState: WindowState = { id: winId, index: index, status: -1, fan: null, valve: null }
+        //     Object.keys(subConfig).forEach(key => {
+        //         const deviceType = key.substring(0, key.indexOf('_'))
+        //         let deviceId = -1
+        //         if (key.endsWith('_start')) {
+        //             deviceId = subConfig[key] + index // subConfig[key]: 某个设备的起始地址
+        //         } else if (key.endsWith('_list')) {
+        //             let deviceList = subConfig[key]
+        //             //todo: 这里 没有阀门的deviceId为-1，需要做处理
+        //             deviceId = deviceList[index]
+        //             //winState.fan ={id: deviceList[index], status: -1 }
+        //         }
+        //         if (deviceId != -1) {
+        //             winState[deviceType] = { id: deviceId, index: devIndex++, status: -1 }
+        //         }
+
+        //     })
+        //     windowStateList[winId] = winState
+        // })
+
+        // // add nature windows
+        // let windowIds = config['window'] || []
+        // // for (let winId = windowIds[0]; winId <= windowIds[1]; winId++) {
+        // windowIds.forEach((winId) => {
+        //     if (!windowStateList[winId]) {
+        //         windowStateList[winId] = { id: winId, status: -1, fan: null, valve: null }
+        //     }
+        // })
         cabinList.value.push(Object.values(windowStateList))
     })
 
@@ -251,12 +271,12 @@ export const useWindowControlStore = defineStore('windowControl', () => {
 
     const updateStatus = (devStatesObj, ccIndex) => {
         cabinList.value[ccIndex].forEach((winState) => {
-            winState.status = devStatesObj.window[winState.id - 1]
+            winState.status = devStatesObj.window[winState.index]
             if (winState.fan) {
                 // if (winState.child instanceof FanState) {
-                winState.fan.status = devStatesObj.fan[winState.fan.index - 1]
+                winState.fan.status = devStatesObj.fan[winState.fan.index]
             } else if (winState.valve) {
-                winState.valve.status = devStatesObj.valve[winState.valve.index - 1]
+                winState.valve.status = devStatesObj.valve[winState.valve.index]
             }
         })
 
@@ -311,11 +331,12 @@ export const useWindowControlStore = defineStore('windowControl', () => {
     )
 
     // --- 控制动作 (对接后端 API / Mqtt) ---
-    const controlDevice = async (houseCode: string, type: 'window' | 'fan' | 'blower' | 'ac' | 'switch', id: number, action: number) => {
-        console.log(`发送指令: housecode-${houseCode} 设备类型[${type}], 设备ID[${id}], 动作[${action}]`)
+    const controlDevice = async (houseIndex: number, ccIndex: number, type: 'window' | 'fan' | 'blower' | 'switch', id: number, action: number) => {
+        console.log(`发送指令: houseIndex-${houseIndex} 设备类型[${type}], 设备ID[${id}], 动作[${action}]`)
         try {
             let result = await http.post('/api/dev/control', {
-                house_code: houseCode,
+                house_index: houseIndex,
+                cc_index: ccIndex,
                 dev_id: id,
                 action: action
             });
