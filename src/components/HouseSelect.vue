@@ -2,7 +2,7 @@
     <div class="house-select-container">
         <label class="section-label">选择仓房：</label>
 
-        <el-select clearable v-model="modelValue" placeholder="请选择" style="width: 100px" @change="handleHouseChange">
+        <el-select clearable v-model="modelValue" placeholder="请选择" style="width: 130px" @change="handleHouseChange">
             <!-- 循环渲染 el-option -->
             <el-option v-for="(houseCode,index) in houseCodeList" :key="houseCode" :label="houseCode" :value="index" />
         </el-select>

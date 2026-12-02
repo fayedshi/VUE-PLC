@@ -21,30 +21,30 @@
             <el-button-group size="small" class="full-btn-group">
                 <el-button :type="data.blower ? 'primary' : 'success'" :disabled="[1, 4].includes(data.status)"
                     @click="onControl('window', data.id, WindowActionEnum.OPEN)">开窗</el-button>
-                <el-button :disabled="checkDevState"
+                <el-button :disabled="checkWinState"
                     @click="onControl('window', data.id, WindowActionEnum.CLOSE)">关窗</el-button>
                 <el-button @click="onControl('window', data.id, WindowActionEnum.STOP)">停止</el-button>
             </el-button-group>
         </div>
 
-        <!-- 2. 附属设备：先阀门、后风机（符合粮库联锁操作顺序） -->
+
         <div class="sub-devices-wrapper" v-if="data.valve || data.fan">
             <!-- 阀门控制 -->
             <div v-if="data.valve" class="sub-device-box">
                 <div class="dev-header">
                     <span class="sub-title">⚙️阀门#{{ data.valve.index + 1 }}</span>
                     <el-tag :class="['status-badge', `status-${data.valve.status}`]" size="small">
-                        {{ formatStatus('window', 0) }}
+                        {{ formatStatus('window', data.valve.status) }}
                     </el-tag>
                 </div>
                 <div class="dev-actions">
                     <el-button-group size="small" class="sub-btn-group">
-                        <el-button type="success" :disabled="data.valve.status == 1 || data.status != 4" plain
-                            @click="onControl('valve', data.valve.id, valveActionEnum.START)">开</el-button>
-                        <el-button type="warning" :disabled="data.valve.status != 3" plain
-                            @click="onControl('valve', data.valve.id, valveActionEnum.CLOSE)">关</el-button>
+                        <el-button type="success" :disabled="[1, 4].includes(data.valve.status)" plain
+                            @click="onControl('valve', data.valve.id, WindowActionEnum.OPEN)">开</el-button>
+                        <el-button type="warning" :disabled="canShutValve" plain
+                            @click="onControl('valve', data.valve.id, WindowActionEnum.CLOSE)">关</el-button>
                         <el-button type="info" plain
-                            @click="onControl('valve', data.valve.id, valveActionEnum.STOP)">停</el-button>
+                            @click="onControl('valve', data.valve.id, WindowActionEnum.STOP)">停</el-button>
                     </el-button-group>
                 </div>
             </div>
@@ -63,14 +63,12 @@
                 <!-- 提示：若需严格限制“阀门全开后才允许开风机”，可在 disabled 中追加：|| (data.valve && data.valve.status != 1) -->
                 <div class="dev-actions">
                     <el-button-group size="small" class="sub-btn-group">
-                        <el-button type="primary"
-                            :disabled="data.fan.status == 1 || data.status != 4 || data?.valve.status != 4" plain
-                            @click="onControl('fan', data.fan.id, fanActionEnum.FORWARD)">正</el-button>
-                        <el-button type="success"
-                            :disabled="data.fan.status == 2 || data.status != 4 || data?.valve.status != 4" plain
-                            @click="onControl('fan', data.fan.id, fanActionEnum.REVERSE)">反</el-button>
+                        <el-button type="primary" :disabled="data.fan.status == 1 || canFanMove" plain
+                            @click="onControl('fan', data.fan.id, BlowerActionEnum.FORWARD)">正</el-button>
+                        <el-button type="success" :disabled="data.fan.status == 2 || canFanMove" plain
+                            @click="onControl('fan', data.fan.id, BlowerActionEnum.REVERSE)">反</el-button>
                         <el-button type="info" plain
-                            @click="onControl('fan', data.fan.id, fanActionEnum.STOP)">停</el-button>
+                            @click="onControl('fan', data.fan.id, BlowerActionEnum.STOP)">停</el-button>
                     </el-button-group>
                 </div>
             </div>
@@ -102,8 +100,8 @@ const onControl = (type, id, action) => {
 const formatStatus = (type, status) => {
     const map = {
         window: { 0: '初始化', 1: '正在打开', 2: '正在关闭', 3: '停', 4: '开到位', 5: '关到位', 6: '故障' },
-        fan: { 0: '初始化', 1: '正在开启', 3: '停', 6: '故障' },
-        blower: { 0: '初始化', 1: '正转', 2: '反转', 3: '停', 6: '故障' },
+        // fan: { 0: '初始化', 1: '正在开启', 3: '停', 6: '故障' },
+        fan: { 0: '初始化', 1: '正转', 2: '反转', 3: '停', 6: '故障' },
         ac: { 0: '停止', 1: '运行' }
     }
     let statusVal = map[type]?.[status] || '未知'
@@ -112,19 +110,36 @@ const formatStatus = (type, status) => {
 }
 
 // check if window can shut
-const checkDevState = computed(() => {
+const checkWinState = computed(() => {
     // console.log('check dev state:', props.data)
     let window = props.data
     let result = [2, 5].includes(window.status)
     if (window.fan) {
-        result ||= window.fan.status == 1
+        result ||= [1, 2].includes(window.fan.status)
     }
-    if (window.blower) {
-        result ||= [1, 2].includes(window.blower.status)
+
+    return result
+})
+
+const canShutValve = computed(() => {
+    // console.log('check dev state:', props.data)
+    let window = props.data
+    let result = [2, 5].includes(window.valve.status)
+    if (window.fan) {
+        result ||= [1, 2].includes(window.fan.status)
     }
     return result
 })
 
+const canFanMove = computed(() => {
+    // console.log('check dev state:', props.data)
+    let window = props.data
+    let result = window.status != 4
+    if (window.valve) {
+        result ||= window.valve.status != 4
+    }
+    return result
+})
 
 // 动态计算 Element Plus 标签颜色
 const getWindowTagType = (status) => {

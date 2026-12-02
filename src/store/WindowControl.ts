@@ -80,13 +80,13 @@ class AcTask extends DeviceTask {
 
 const fanMap = ref<Map<number, number>>(new Map())
 const blowerMap = ref<Map<number, number>>(new Map())
-
+let controlMode = ref()
 
 export const useWindowControlStore = defineStore('windowControl', () => {
     // --- 模拟解析 YAML 配置 ---
 
     const loading = ref(false)
-    const switchAddress = ref()
+    const switchIdList = ref([])
     // 初始化/获取后端配置与数据的核心方法
     const initDeviceConfig = async (houseIndex: number) => {
         resetData()
@@ -123,9 +123,11 @@ export const useWindowControlStore = defineStore('windowControl', () => {
             const cabins = config?.['PLC-Cabin-List']
             cabins.forEach(element => {
                 buildWindowList(element)
+                switchIdList.value.push(element?.['switch'][0])
             });
 
             console.log('cc list:', cabinList.value)
+            console.log('switch list', switchIdList.value)
 
         } catch (error) {
             console.error('加载窗控配置失败:', error)
@@ -152,42 +154,6 @@ export const useWindowControlStore = defineStore('windowControl', () => {
     //     }
     //     return idMap
     // }
-
-    let socket = null
-    let isExplicitlyClosed = false
-    const initWebSocket = (houseIndex: number, ccIndex: number) => {
-        if (socket) {
-            isExplicitlyClosed = true
-            socket.close()
-        }
-        console.log('houseindex: ', houseIndex, ' ccindex: ', ccIndex)
-        socket = new WebSocket(`ws-api/ws/dev-state/${houseIndex}/${ccIndex}`);
-        // 连接成功事件
-        socket.onopen = () => {
-            console.log('成功连接到 Python 后端 WebSocket！');
-        };
-
-        // 接收到后端实时数据事件
-        socket.onmessage = (event) => {
-            // 解析后端传过来的 JSON 字符串
-            const statesResp = JSON.parse(event.data);
-            // console.log('devstate list: ', statesResp)
-            // controlMode.value = devStatesObj.value?.['switch'][0]
-            updateStatus(statesResp, ccIndex)
-        };
-
-        // 连接关闭事件
-        socket.onclose = () => {
-            // console.log('【前端提示】连接已断开，3秒后尝试自动重连...');
-            if (!isExplicitlyClosed)
-                setTimeout(initWebSocket, 3000); // 掉线自动重连机制
-        };
-
-        // 发生错误事件
-        socket.onerror = (error) => {
-            console.error('【前端提示】WebSocket 发生错误:', error);
-        };
-    };
 
     const buildWindowList = ((config) => {
         let subConfig = config['mapping']
@@ -253,15 +219,6 @@ export const useWindowControlStore = defineStore('windowControl', () => {
     // const windowStateList = ref<WindowState[]>([])
     const cabinList = ref([])
 
-
-    let fans = reactive<Record<number, FanState>>({})
-    let blowers = reactive<Record<number, BlowerState>>({})
-    const acs = ref<Record<number, AcState>>({})
-    const acStateList = ref<AcState[]>([])
-    // 作业设备列表
-    const windowTaskList = ref<WindowTask[]>([])
-    const acTaskList = ref<AcTask[]>([])
-
     const resetData = () => {
         // windows.value = {}
         cabinList.value = []
@@ -270,65 +227,18 @@ export const useWindowControlStore = defineStore('windowControl', () => {
     }
 
     const updateStatus = (devStatesObj, ccIndex) => {
+        controlMode.value = devStatesObj.switch[0]
         cabinList.value[ccIndex].forEach((winState) => {
             winState.status = devStatesObj.window[winState.index]
             if (winState.fan) {
                 // if (winState.child instanceof FanState) {
                 winState.fan.status = devStatesObj.fan[winState.fan.index]
-            } else if (winState.valve) {
+            }
+            if (winState.valve) {
                 winState.valve.status = devStatesObj.valve[winState.valve.index]
             }
         })
-
-
-        // Object.keys(acs.value).map(Number).map(acId => {
-        //     if (Object.keys(devStatesObj).length > 0) {
-        //         acs.value[acId].status = devStatesObj.ac[acs.value[acId].index - 1]
-        //     }
-        // })
-        // acStateList.value.forEach((acState) => {
-        //     acState.status = devStatesObj.ac[acState.index - 1]
-        // })
     }
-
-    // --- 聚合的计算属性：供页面循环渲染使用 ---
-    // const windowList = computed(() => {
-    //     let list = Object.keys(windows.value).map(Number).map(winId => {
-    //         const fanId = fanMap.value.get(winId) as number
-    //         const blowerId = blowerMap.value.get(winId) as number
-    //         return {
-    //             id: winId,
-    //             window: windows.value[winId],
-    //             fan: fanId ? fans[fanId] : null,
-    //             blower: blowerId ? blowers[blowerId] : null,
-    //             // label: blowerId ? '门' : '窗'
-    //             label: '窗'
-    //         }
-    //     })
-
-    //     console.log('windowList', list)
-    //     return list
-    // })
-
-    // const acList = computed(() => {
-    //     return Object.keys(acs.value).map(Number).map(acId => {
-    //         return {
-    //             id: acId,
-    //             ac: acs.value[acId],
-    //             label: '空调'
-    //         }
-    //     })
-    // })
-    const selectedAcList = computed(() =>
-        acTaskList.value.filter(acTask => acTask.selected
-        )
-    )
-
-    const selectedWindowTaskList = computed(() =>
-        windowTaskList.value.filter(winTask => winTask.selected
-            || winTask?.fan?.selected || winTask?.blower?.selected
-        )
-    )
 
     // --- 控制动作 (对接后端 API / Mqtt) ---
     const controlDevice = async (houseIndex: number, ccIndex: number, type: 'window' | 'fan' | 'blower' | 'switch', id: number, action: number) => {
@@ -348,11 +258,9 @@ export const useWindowControlStore = defineStore('windowControl', () => {
     }
 
     return {
-        loading, switchAddress,
-        // windowStateList, acStateList,
-        // windowTaskList, acTaskList,
-        // selectedAcList, selectedWindowTaskList,
-        cabinList, initWebSocket,
+        loading, switchIdList,
+        controlMode,
+        cabinList,
         initDeviceConfig, updateStatus, controlDevice
     }
 })
