@@ -20,7 +20,7 @@ export default defineConfig({
   server: {
     proxy: {
       '^.*/http-api': {
-        target: 'http://192.168.0.16:8000', // 你的后端真实 IP
+        target: 'http://192.168.0.180:8000', // 你的后端真实 IP
         changeOrigin: true,                // 允许跨域
         rewrite: (path) => path.replace(/^.*\/http-api/, '') // 把路径中的 /api 去掉再发给后端
         // rewrite: (path) => path.replace(/http-api/, '') // 把路径中的 /api 去掉再发给后端
@@ -28,7 +28,7 @@ export default defineConfig({
 
       '^.*/ws-api': {
         // 1号PLC
-        target: 'ws://192.168.0.16:8000', // 你的后端真实 IP
+        target: 'ws://192.168.0.180:8000', // 你的后端真实 IP
         changeOrigin: true,                // 允许跨域
         ws: true,
         rewrite: (path) => path.replace(/^.*\/ws-api/, ''), // 把路径中的 /ws-api 去掉再发给后端

@@ -56,7 +56,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import axios from 'axios'
 // 💡 请确保项目已安装 echarts: npm install echarts
 import * as echarts from 'echarts'
@@ -227,6 +227,11 @@ const initChart = () => {
 
 const selectedHouseCode = ref('001');
 
+// utcTime: backend time from questDB
+const utcToLocal = (utcTime) => {
+  return new Date(utcTime).toLocaleString('zh-CN', { hour12: false })
+}
+
 // 3. 核心请求逻辑：从后端获取聚合后的三条曲线数据
 const fetchTrendData = async () => {
   if (!timeRange.value.startTime || !timeRange.value.endTime) {
@@ -283,16 +288,7 @@ const fetchTrendData = async () => {
     }
 
     // 解析出 4 个一维数组对应 ECharts
-    const timelines = result.map(item => item.time)
-    // const avgTemp = result.map(item => item.avg_temp ?? null)
-    // const minTemp = result.map(item => item.min_temp ?? null)
-    // const maxTemp = result.map(item => item.max_temp ?? null)
-
-    // const avgHumid = result.map(item => item.avg_humid ?? null)
-    // const minHumid = result.map(item => item.min_humid ?? null)
-    // const maxHumid = result.map(item => item.max_humid ?? null)
-    // const metricData = [maxTemp, avgTemp, minTemp, maxHumid, avgHumid, minHumid]
-    // // avg_temp 	min_temp ? max_temp ? avg_humid.min_humid.max_humid
+    const timelines = result.map(item => utcToLocal(item.chart_time))
     // // 更新图表
     let displaySeries = []
     let displayLegend = []
@@ -400,19 +396,19 @@ const resetTimeRange = () => {
   fetchTrendData()
 }
 
-const handleHouseChange=()=>{
+const handleHouseChange = () => {
+  initDefaultTime()
+  // await nextTick()
+  initChart()
   fetchTrendData()
 }
+
 // 6. 响应式视口缩放适配
 const handleResize = () => {
   myChart && myChart.resize()
 }
 
 onMounted(async () => {
-  initDefaultTime()
-  await nextTick()
-  initChart()
-  fetchTrendData()
   window.addEventListener('resize', handleResize)
 })
 
