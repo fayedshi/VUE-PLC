@@ -38,10 +38,7 @@ class WindowState extends DeviceState {
 }
 
 class FanState extends DeviceState {
-    // id: number;
-    // index: number;
-    // action: WindowActionEnum | null;
-    // status: number;
+
 }
 
 class BlowerState extends DeviceState {
@@ -73,13 +70,7 @@ class FanTask extends DeviceTask {
 class BlowerTask extends DeviceTask {
 }
 
-class AcTask extends DeviceTask {
-    start = AcActionEnum.START
-    stop = AcActionEnum.STOP
-}
 
-const fanMap = ref<Map<number, number>>(new Map())
-const blowerMap = ref<Map<number, number>>(new Map())
 let controlMode = ref()
 
 export const useWindowControlStore = defineStore('windowControl', () => {
@@ -106,18 +97,6 @@ export const useWindowControlStore = defineStore('windowControl', () => {
 
             console.log('config:', response)
             config = response.data
-            // switchAddress.value = config?.['switch'][0]
-            // console.log('switchadd ',switchAddress.value)
-
-            // fanMap.value = getDataMap('fanWindow')
-            // // console.log('fanMap', fanMap.value)
-            // blowerMap.value = getDataMap('blowerWindow')
-
-            // 3. 灌入后端返回的实时状态 (status)
-            // 假设后端返回的 currentStatus 结构为 { windows: {...}, fans: {...}, blowers: {...} }
-            // Object.assign(windows, currentStatus.windows)
-            // Object.assign(fans, currentStatus.fans)
-            // Object.assign(blowers, currentStatus.blowers)
 
             // 初始化所有设备状态
             const cabins = config?.['PLC-Cabin-List']
@@ -137,88 +116,55 @@ export const useWindowControlStore = defineStore('windowControl', () => {
         }
     }
 
-    // const getDataMap = (key) => {
-    //     const idMap = new Map<number, number>()
-    //     let subConfig = config?.[key]
-    //     if (subConfig.src) {
-    //         // console.log('in src')
-    //         subConfig.src.forEach((winId: number, index: number) => {
-    //             idMap.set(winId, subConfig.target_start + index)
-    //         })
-    //     } else if (subConfig.src_start) {
-    //         // console.log('to src_start')
-    //         for (let winId = subConfig.src_start; winId <= subConfig.src_end; winId++) {
-    //             const index = winId - subConfig.src_start
-    //             idMap.set(winId, subConfig.target_start + index)
-    //         }
-    //     }
-    //     return idMap
-    // }
-
     const buildWindowList = ((config) => {
-        let subConfig = config['mapping']
-        let winSrcIds = subConfig?.['window_src'] || []
+        let subConfig = config['window_fan_mapping']
+        let fanWinSrcIds = subConfig?.['window_src'] || []
         // if (subConfig) {
         //     delete subConfig.window_src
         // }
-        console.log('winids:', winSrcIds)
+        console.log('fanWinSrcIds:', fanWinSrcIds)
         // const windowStateList = []
-        let windowRange = config['window'] || []
+        // let windowRange = config['window'] || []
+        // const windowStateList = reactive<Record<number, WindowState>>({})
+        // const fanStart = subConfig['fan_start']
+        // const valveList = subConfig['valve_list']
+        // let i = 0, j = 0, valveIndex = 0;
+        // for (let winId = windowRange[0]; winId <= windowRange[1]; winId++, i++) {
+        //     windowStateList[winId] = { id: winId, status: -1, index: i, fan: null, valve: null }
+        //     if (winId == winSrcIds[j]) {
+        //         windowStateList[winId]['fan'] = { id: fanStart + j, index: j, status: -1 }
+        //         if (valveList[j] != -1) {
+        //             windowStateList[winId]['valve'] = { id: valveList[j], index: valveIndex++, status: -1 }
+        //         }
+        //         j++
+        //     }
+        // }
+
+        let simpleWindowRange = config['simple_window'] || []
         const windowStateList = reactive<Record<number, WindowState>>({})
         const fanStart = subConfig['fan_start']
         const valveList = subConfig['valve_list']
-        let i = 0, j = 0, valveIndex = 0;
-        for (let winId = windowRange[0]; winId <= windowRange[1]; winId++, i++) {
-            windowStateList[winId] = { id: winId, status: -1, index: i, fan: null, valve: null }
-            if (winId == winSrcIds[j]) {
-                windowStateList[winId]['fan'] = { id: fanStart + j, index: j, status: -1 }
-                if (valveList[j] != -1) {
-                    windowStateList[winId]['valve'] = { id: valveList[j], index: valveIndex++, status: -1 }
-                }
-                j++
-            }
+        let fanWinIdx = 0, fanIdx = 0, valveIndex = 0;
+        // merge simple windows
+        let winIdx = 0
+        for (let winId = simpleWindowRange[0]; winId <= simpleWindowRange[1]; winId++, winIdx++) {
+            windowStateList[winId] = { id: winId, status: -1, index: winIdx, fan: null, valve: null }
         }
 
-
-        // let devIndex = 0
-        // winSrcIds.forEach((winId: number, index: number) => {
-        //     const winState: WindowState = { id: winId, index: index, status: -1, fan: null, valve: null }
-        //     Object.keys(subConfig).forEach(key => {
-        //         const deviceType = key.substring(0, key.indexOf('_'))
-        //         let deviceId = -1
-        //         if (key.endsWith('_start')) {
-        //             deviceId = subConfig[key] + index // subConfig[key]: 某个设备的起始地址
-        //         } else if (key.endsWith('_list')) {
-        //             let deviceList = subConfig[key]
-        //             //todo: 这里 没有阀门的deviceId为-1，需要做处理
-        //             deviceId = deviceList[index]
-        //             //winState.fan ={id: deviceList[index], status: -1 }
-        //         }
-        //         if (deviceId != -1) {
-        //             winState[deviceType] = { id: deviceId, index: devIndex++, status: -1 }
-        //         }
-
-        //     })
-        //     windowStateList[winId] = winState
-        // })
-
-        // // add nature windows
-        // let windowIds = config['window'] || []
-        // // for (let winId = windowIds[0]; winId <= windowIds[1]; winId++) {
-        // windowIds.forEach((winId) => {
-        //     if (!windowStateList[winId]) {
-        //         windowStateList[winId] = { id: winId, status: -1, fan: null, valve: null }
-        //     }
-        // })
+        // build mapping for fanwindow and valve
+        fanWinSrcIds.forEach((fanWinId) => {
+            windowStateList[fanWinId] = { id: fanWinId, status: -1, index: winIdx++, fan: null, valve: null }
+            // if (winId == fanWinSrcIds[j]) {
+            windowStateList[fanWinId]['fan'] = { id: fanStart + fanIdx, index: fanIdx, status: -1 }
+            if (valveList[fanIdx] != -1) {
+                windowStateList[fanWinId]['valve'] = { id: valveList[fanIdx], index: valveIndex++, status: -1 }
+            }
+            fanIdx++
+        })
         cabinList.value.push(Object.values(windowStateList))
     })
 
-
-
-    // --- 响应式状态定义 ---, key, value键值对类型
-    // const windowStateList = ref<WindowState[]>([])
     const cabinList = ref([])
-
     const resetData = () => {
         // windows.value = {}
         cabinList.value = []
