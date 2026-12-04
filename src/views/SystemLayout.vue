@@ -2,15 +2,15 @@
 
   <div class="system-navigate">
     <nav>
-      <RouterLink :to="{ name: 'Temperature' }" active-class="active">测温系统</RouterLink>
+      <!-- <RouterLink :to="{ name: 'Temperature' }" active-class="active">测温系统</RouterLink> -->
       <!-- <RouterLink to="temperature" active-class="active">测温系统</RouterLink> -->
-      <RouterLink :to="{ name: 'Ventilation' }" active-class="active">通风系统</RouterLink>
-      <RouterLink :to="{ name: 'Power' }" active-class="active">能耗监测</RouterLink>
+      <RouterLink :to="{ name: 'VentiMan' }" active-class="active">通风系统</RouterLink>
+      <!-- <RouterLink :to="{ name: 'Power' }" active-class="active">能耗监测</RouterLink>
 
       <RouterLink :to="{ name: 'CA' }" active-class="active">气调系统</RouterLink>
       <RouterLink :to="{ name: 'SecurityMonitor' }" active-class="active">安防监控</RouterLink>
       <RouterLink :to="{ name: 'SiloAccess' }" active-class="active">查粮门禁</RouterLink>
-      <RouterLink :to="{ name: 'PowerSupply' }" active-class="active">太阳能供电</RouterLink>
+      <RouterLink :to="{ name: 'PowerSupply' }" active-class="active">太阳能供电</RouterLink> -->
       <!-- <RouterLink :to="{ name: 'Hvac' }" active-class="active">3D模型演示</RouterLink> -->
       <!-- <RouterLink to="environment-monitor" active-class="active">环境监测</RouterLink> -->
     </nav>

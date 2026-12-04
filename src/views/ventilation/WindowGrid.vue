@@ -1,10 +1,19 @@
 <template>
     <div class="control-container" v-loading="store.loading" element-loading-text="正在读取后端拓扑配置...">
+        <div
+            style="position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 40px;">
+            <!-- 标题绝对居中 -->
+            <h3 style="margin: 0; position: absolute; left: 50%; transform: translateX(-50%);">
+                设备控制面板
+            </h3>
 
-        <!-- 顶部全局配置栏（仓房选择） -->
-        <div class="global-header">
-            <HouseSelect v-model="selectedHouseIndex" @change="handleHouseChange" />
+            <!-- 仓房选择靠右对齐 -->
+            <div class="global-header">
+                <HouseSelect v-model="selectedHouseIndex" @change="handleHouseChange" />
+            </div>
         </div>
+
+
 
         <!-- 当有控制柜数据时，显示多标签页 -->
         <el-tabs v-if="store.cabinList && store.cabinList.length > 0" v-model="activeCabinetTab" type="border-card"

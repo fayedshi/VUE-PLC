@@ -8,7 +8,7 @@
       <div class="logo">🌾 智慧粮库管理系统</div>
       <el-menu :default-active="$route.path" router background-color="#304156" text-color="#bfcbd9"
         active-text-color="#409EFF">
-        <el-menu-item index="/">
+        <!-- <el-menu-item index="/">
           <span>粮情看板</span>
         </el-menu-item>
         <el-menu-item index="/users" v-if="role=='SUPER_ADMIN' || role === 'SUPER_ADMIN'">
@@ -18,31 +18,31 @@
         <el-menu-item index="/alarms">
 
           <span>系统报警</span>
-        </el-menu-item>
-        <el-menu-item index="/system">
+        </el-menu-item> -->
+        <el-menu-item index="/">
 
           <span>功能主页</span>
         </el-menu-item>
-        <el-menu-item index="/tasks">
+        <!-- <el-menu-item index="/tasks">
 
           <span>作业信息</span>
         </el-menu-item>
         <el-menu-item index="/settings">
 
           <span>系统设置</span>
-        </el-menu-item>
+        </el-menu-item> -->
       </el-menu>
     </el-aside>
 
     <el-container>
 
-      <el-header class="layout-header">
+      <!-- <el-header class="layout-header">
         <div v-if="username" class="header-left">当前用户：{{ username }} ({{ role }})
           <el-button style="margin-left: 10px;" size="middle" @click="toChangePass()">修改密码</el-button>  
         </div>
         <el-button style="margin-left: 10px;" size="middle" @click="handleLogout">{{ username ? "退出" : "登录" }}</el-button>
-        <!-- <el-button v-else type="danger" size="small" @click="handleLogout">登录</el-button> -->
-      </el-header>
+        
+      </el-header> -->
 
       <el-main class="layout-main">
 
