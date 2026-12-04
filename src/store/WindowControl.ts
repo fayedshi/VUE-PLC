@@ -102,7 +102,7 @@ export const useWindowControlStore = defineStore('windowControl', () => {
             const cabins = config?.['PLC-Cabin-List']
             cabins.forEach(element => {
                 buildWindowList(element)
-                switchIdList.value.push(element?.['switch'][0])
+                switchIdList.value.push(element?.['switch'])
             });
 
             console.log('cc list:', cabinList.value)

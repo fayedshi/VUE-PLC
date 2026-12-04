@@ -37,7 +37,8 @@
                     <el-row :gutter="5" v-if="windowList && windowList.length > 0">
                         <el-col v-for="(item, index) in windowList" :key="item.id" :xs="24" :sm="12" :md="8" :lg="4">
                             <!-- 传入当前控制柜的设备数据 -->
-                            <WindowCard :data="item" :seqNo="index + 1" @action="handleDeviceAction" />
+                            <WindowCard :data="item" :seqNo="item.fan ? item.fan.index + 1 : index + 1"
+                                @action="handleDeviceAction" />
                         </el-col>
                     </el-row>
 
@@ -155,11 +156,11 @@ onBeforeUnmount(() => {
 }
 
 /* Tabs 容器样式 */
-.cabinet-tabs {
+/* .cabinet-tabs {
     background: #ffffff;
     border-radius: 8px;
     box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
-}
+} */
 
 .panel-box {
     padding: 8px 0;
@@ -174,6 +175,25 @@ onBeforeUnmount(() => {
     /* 留出与下方设备卡片的间距 */
     gap: 16px;
 }
+
+.cabinet-tabs :deep(.el-tabs__item.is-active) {
+    background-color: #e6a23c;
+    /* 选中时的背景色 */
+    color: #ffffff;
+    /* 选中时的文字颜色 */
+    border-radius: 4px;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* .cabinet-tabs :deep(#tab-0.is-active) {
+  background-color: #e6a23c;  南墙选中色 
+  color: #fff;
+}
+.cabinet-tabs :deep(#tab-1.is-active) {
+  background-color: #86427b; 
+  color: #fff;
+} */
+
 
 /* 按钮组包裹盒 */
 .btn-group {

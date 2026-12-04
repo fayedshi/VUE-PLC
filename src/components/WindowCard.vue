@@ -1,13 +1,13 @@
 <template>
     <el-card class="window-card" shadow="hover" :body-style="{ padding: '14px' }">
         <!-- 卡片头部：窗户编号及状态 -->
-        <template #header v-if="'fan' in data">
+        <template #header>
             <div class="card-header">
                 <span class="title">
                     <el-icon class="title-icon">
                         <Compass />
                     </el-icon>
-                    <span>窗 #{{ seqNo }}</span>
+                    <span>{{ data.fan ? '风机窗' : '窗' }} #{{ seqNo }}</span>
                 </span>
                 <el-tag :class="['status-badge', `status-${data.status}`]" size="small">
                     {{ formatStatus('window', data.status) }}
