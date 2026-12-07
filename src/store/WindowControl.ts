@@ -118,11 +118,11 @@ export const useWindowControlStore = defineStore('windowControl', () => {
 
     const buildWindowList = ((config) => {
         let subConfig = config['window_fan_mapping']
-        let fanWinSrcIds = subConfig?.['window_src'] || []
+        let fanWindowRange = subConfig?.['window_src'] || []
         // if (subConfig) {
         //     delete subConfig.window_src
         // }
-        console.log('fanWinSrcIds:', fanWinSrcIds)
+        console.log('fanWinSrcIdRange:', fanWindowRange)
         // const windowStateList = []
         // let windowRange = config['window'] || []
         // const windowStateList = reactive<Record<number, WindowState>>({})
@@ -152,7 +152,9 @@ export const useWindowControlStore = defineStore('windowControl', () => {
         }
 
         // build mapping for fanwindow and valve
-        fanWinSrcIds.forEach((fanWinId) => {
+
+        for (let fanWinId = fanWindowRange[0]; fanWinId <= fanWindowRange[1]; fanWinId++) {
+            // fanWindowRange.forEach((fanWinId) => {
             windowStateList[fanWinId] = { id: fanWinId, status: -1, index: winIdx++, fan: null, valve: null }
             // if (winId == fanWinSrcIds[j]) {
             windowStateList[fanWinId]['fan'] = { id: fanStart + fanIdx, index: fanIdx, status: -1 }
@@ -160,7 +162,7 @@ export const useWindowControlStore = defineStore('windowControl', () => {
                 windowStateList[fanWinId]['valve'] = { id: valveList[fanIdx], index: valveIndex++, status: -1 }
             }
             fanIdx++
-        })
+        }
         cabinList.value.push(Object.values(windowStateList))
     })
 

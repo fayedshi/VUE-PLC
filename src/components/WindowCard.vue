@@ -7,7 +7,7 @@
                     <el-icon class="title-icon">
                         <Compass />
                     </el-icon>
-                    <span>{{ data.fan ? '风机窗' : '窗' }} #{{ seqNo }}</span>
+                    <span>{{ data.fan ? '风机窗' : '自然窗' }} #{{ seqNo }}</span>
                 </span>
                 <el-tag :class="['status-badge', `status-${data.status}`]" size="small">
                     {{ formatStatus('window', data.status) }}
