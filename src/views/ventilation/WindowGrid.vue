@@ -32,12 +32,12 @@
                         <!-- 绑定当前控制柜自己的控制模式 -->
                         <div class="btn-group">
                             <button :class="{ active: store.controlMode === 1 }"
-                                @click="switchMode('switch', store.switchIdList[index], 2)">
-                                远程
-                            </button>
-                            <button :class="{ active: store.controlMode === 0 }"
                                 @click="switchMode('switch', store.switchIdList[index], 1)">
                                 本地
+                            </button>
+                            <button :class="{ active: store.controlMode === 2 }"
+                                @click="switchMode('switch', store.switchIdList[index], 2)">
+                                远程
                             </button>
                         </div>
                     </div>
