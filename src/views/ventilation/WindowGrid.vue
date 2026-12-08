@@ -108,7 +108,7 @@ const initWebSocket = (houseIndex: number, ccIndex: number) => {
         isExplicitlyClosed = true
         socket.close()
     }
-    console.log('houseindex: ', houseIndex, ' ccindex: ', ccIndex)
+    console.log('starting websocket: houseindex: ', houseIndex, ' ccindex: ', ccIndex)
     socket = new WebSocket(`ws-api/ws/dev-state/${houseIndex}/${ccIndex}`);
     // 连接成功事件
     socket.onopen = () => {
