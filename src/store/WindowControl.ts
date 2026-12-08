@@ -168,7 +168,7 @@ export const useWindowControlStore = defineStore('windowControl', () => {
 
     const cabinList = ref([])
     const resetData = () => {
-        // windows.value = {}
+        switchIdList.value = []
         cabinList.value = []
         // List.value = []
         console.log('已成功清空上一个房屋的数据缓存')
