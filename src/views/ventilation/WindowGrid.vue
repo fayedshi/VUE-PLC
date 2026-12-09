@@ -29,13 +29,13 @@
                         <div class="category-title">
                             <span>模式切换</span>
                         </div>
-                        <!-- 绑定当前控制柜自己的控制模式 -->
+                        <!-- 绑定当前控制柜自己的控制模式,新沂跟实验仓的控制按钮显示状态不一样，需要区别对待 -->
                         <div class="btn-group">
-                            <button :class="{ active: store.controlMode === 1 }"
+                            <button :class="{ active: store.controlMode === (selectedHouseIndex == 0 ? 0 : 1) }"
                                 @click="switchMode('switch', store.switchIdList[index], 1)">
                                 本地
                             </button>
-                            <button :class="{ active: store.controlMode === 2 }"
+                            <button :class="{ active: store.controlMode === (selectedHouseIndex == 0 ? 1 : 2) }"
                                 @click="switchMode('switch', store.switchIdList[index], 2)">
                                 远程
                             </button>
