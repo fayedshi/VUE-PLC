@@ -104,8 +104,8 @@ let controls = null
 let animationId = null
 let cableGroup = null
 
-// 电缆立柱共享几何体与材质
-const sharedRodGeo = new THREE.CylinderGeometry(0.14, 0.14, 10, 8)
+// 电缆立柱共享几何体与材质 顶部半径 0.14、底部半径 0.14、高度 12、圆周分段 8 的圆柱体
+const sharedRodGeo = new THREE.CylinderGeometry(0.14, 0.14, 12, 8)
 const sharedRodMat = new THREE.MeshBasicMaterial({ color: 0x475569 })
 const busLineMat = new THREE.MeshStandardMaterial({ color: 0x475569 });
 // 绘制圆角矩形辅助函数
@@ -333,7 +333,7 @@ const renderCablesIn25D = (cache) => {
       const tempVal = Number(rawVal) / 10
       const isHigh = tempVal > 35.0
       const isLow = tempVal < 5.0
-      cardHeight = cardHeight - 1
+      cardHeight = cardHeight - 1.6
       const tempCard = createTempCardSprite(tempVal, isHigh, isLow)
       tempCard.position.set(posX, cardHeight, posZ)
       cableGroup.add(tempCard)

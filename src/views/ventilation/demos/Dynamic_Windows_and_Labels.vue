@@ -20,7 +20,7 @@
         <div v-for="win in dev3DPosList" :key="win.id" v-show="win.isPresented" class="window-menu" :style="{
           transform: `translate3d(${win.screenX}px, ${win.screenY}px, 0) translate(15%, -120%)`
         }">
-          <WindowWidget v-if="rawDevMap?.[win.id]" :data="rawDevMap[win.id]" :seqNo="win.id"
+          <WindowWidget v-if="rawDevMap?.[win.id]" :data="rawDevMap[win.id]" :seqNo="win.index"
             @action="handleDeviceAction" />
         </div>
 
@@ -76,10 +76,6 @@ const maxSpeed = 0.16
 const acceleration = 0.08
 
 
-// --- 4. 按钮点击事件 ---
-const handleAction = (title) => {
-  alert(`Vue 3 触发：${title}已开启`);
-};
 const selectedHouseCode = ref('')
 const handleDeviceAction = async ({ type, id, action }) => {
   await store.controlDevice(selectedHouseCode.value, type, id, action)
@@ -690,7 +686,7 @@ const dev3DPosList = computed(() => {
     if (i > 32) { //ac
       pos = baseACVectors[i - 33]
     }
-    const windowPos = reactive({ id: i, title: '窗户' + i, pos3D: pos, screenX: 0, screenY: 0, isPresented: false })
+    const windowPos = reactive({ id: i, index: window.index, title: '窗户' + i, pos3D: pos, screenX: 0, screenY: 0, isPresented: false })
     windowPosObj[i] = windowPos
     j++
     return windowPos
