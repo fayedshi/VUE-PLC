@@ -4,8 +4,11 @@
         <template #header>
             <div class="card-header">
                 <span class="title">
-                    <el-icon class="title-icon">
-                        <Compass />
+                    <el-icon v-if="data.fan" class="title-icon">
+                        <WindPower />
+                    </el-icon>
+                    <el-icon v-else class="title-icon">
+                        <Grid />
                     </el-icon>
                     <span>{{ data.fan ? '风机窗' : '自然窗' }} #{{ seqNo }}</span>
                 </span>
@@ -77,7 +80,7 @@
 </template>
 
 <script setup>
-import { Compass } from '@element-plus/icons-vue'
+import { WindPower, Grid } from '@element-plus/icons-vue'
 import { useWindowControlStore, WindowActionEnum, AcState, FanActionEnum, BlowerActionEnum, AcActionEnum } from '../store/WindowControl'
 import { computed } from 'vue';
 import { number } from 'echarts';

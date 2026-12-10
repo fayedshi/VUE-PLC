@@ -46,7 +46,7 @@
                     <el-row :gutter="5" v-if="windowList && windowList.length > 0">
                         <el-col v-for="(item, index) in windowList" :key="item.id" :xs="24" :sm="12" :md="8" :lg="4">
                             <!-- 传入当前控制柜的设备数据 -->
-                            <WindowCard :data="item" :seqNo="item.fan ? item.fan.index + 1 : index + 1"
+                            <WindowCard :data="item" :seqNo="item.fan ? item.fan.index + 1 : item.index + 1"
                                 @action="handleDeviceAction" />
                         </el-col>
                     </el-row>
@@ -78,9 +78,11 @@ let isExplicitlyClosed = false
 // 监听仓房切换
 const handleHouseChange = async () => {
     // 1. 调用 store 里的方法获取该仓房下的所有控制柜及设备拓扑
+    activeCabinetTab.value = 0
     await store.initDeviceConfig(selectedHouseIndex.value)
     console.log('len ', store.cabinList.length, 'current house ', selectedHouseIndex.value)
     initWebSocket(selectedHouseIndex.value, activeCabinetTab.value)
+    
 }
 
 const handleTabChange = () => {
