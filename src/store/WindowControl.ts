@@ -118,6 +118,7 @@ export const useWindowControlStore = defineStore('windowControl', () => {
 
     const buildWindowList = ((config) => {
         let subConfig = config['window_fan_mapping']
+        let fanWinLocList = subConfig['fan_win_loc']
         let fanWindowRange = subConfig?.['window_src'] || []
         // if (subConfig) {
         //     delete subConfig.window_src
@@ -141,29 +142,42 @@ export const useWindowControlStore = defineStore('windowControl', () => {
         // }
 
         let simpleWindowRange = config['simple_window'] || []
-        const windowStateList = reactive<Record<number, WindowState>>({})
+        const simpleWindowList = reactive([])
+        const windowStateList = reactive([])
         const fanStart = subConfig['fan_start']
         const valveList = subConfig['valve_list']
-        let fanWinIdx = 0, fanIdx = 0, valveIndex = 0;
+        let fanIdx = 0, valveIndex = 0;
         // merge simple windows
-        let winIdx = 0
-        for (let winId = simpleWindowRange[0]; winId <= simpleWindowRange[1]; winId++, winIdx++) {
-            windowStateList[winId] = { id: winId, status: -1, index: winIdx, fan: null, valve: null }
+        let globalWinIdx = 0
+        for (let simpleId = simpleWindowRange[0]; simpleId <= simpleWindowRange[1]; simpleId++, globalWinIdx++) {
+            simpleWindowList.push({ id: simpleId, status: -1, index: globalWinIdx, fan: null, valve: null })
         }
 
         // build mapping for fanwindow and valve
-
-        for (let fanWinId = fanWindowRange[0]; fanWinId <= fanWindowRange[1]; fanWinId++) {
+        console.log('fanWinLocList,', fanWinLocList)
+        for (let fanWinId = fanWindowRange[0], j = 0; fanWinId <= fanWindowRange[1]; fanWinId++, j++) {
             // fanWindowRange.forEach((fanWinId) => {
-            windowStateList[fanWinId] = { id: fanWinId, status: -1, index: winIdx++, fan: null, valve: null }
+            const fanWindow = { id: fanWinId, status: -1, index: globalWinIdx++, fan: null, valve: null }
+            // console.log('adding to final array: ', fanWindow)
             // if (winId == fanWinSrcIds[j]) {
-            windowStateList[fanWinId]['fan'] = { id: fanStart + fanIdx, index: fanIdx, status: -1 }
+            fanWindow['fan'] = { id: fanStart + fanIdx, index: fanIdx, status: -1 }
             if (valveList[fanIdx] != -1) {
-                windowStateList[fanWinId]['valve'] = { id: valveList[fanIdx], index: valveIndex++, status: -1 }
+                fanWindow['valve'] = { id: valveList[fanIdx], index: valveIndex++, status: -1 }
             }
             fanIdx++
+            // allocate fan-window to resepective location
+            windowStateList[fanWinLocList[j]] = fanWindow
         }
-        cabinList.value.push(Object.values(windowStateList))
+
+        console.log('simple winds:', simpleWindowList, ' winidx: ', globalWinIdx)
+        let simpleIdx = 0
+        for (let i = 0; i < globalWinIdx; i++) {
+            if (!windowStateList[i]) {
+                windowStateList[i] = simpleWindowList[simpleIdx++]
+            }
+        };
+        console.log('windowStateList', windowStateList)
+        cabinList.value.push(windowStateList)
     })
 
     const cabinList = ref([])
