@@ -322,7 +322,7 @@ const renderCablesIn25D = (cache) => {
 
     // 2. 顶部电缆编号卡片
     const idCard = createIdCardSprite(`#${cableIdx + 1}`)
-    idCard.position.set(posX, rodHeight + 1.5, posZ)
+    idCard.position.set(posX, rodHeight + 2.5, posZ)
     cableGroup.add(idCard)
     let cardHeight = rodHeight + 1
     // 3. 直接在 4 个测温点位置挂载温度小卡片
@@ -335,8 +335,10 @@ const renderCablesIn25D = (cache) => {
       const isLow = tempVal < 5.0
       cardHeight = cardHeight - 1.6
       const tempCard = createTempCardSprite(tempVal, isHigh, isLow)
-      tempCard.position.set(posX, cardHeight, posZ)
-      cableGroup.add(tempCard)
+      tempCard.position.set(posX - 1.9, cardHeight, posZ)
+      const humidCard = tempCard.clone()
+      humidCard.position.x += 3.9
+      cableGroup.add(tempCard, humidCard)
     }
   }
 }
