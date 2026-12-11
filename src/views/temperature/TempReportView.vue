@@ -29,37 +29,46 @@
 
       <!-- 左侧悬浮统计卡片 -->
       <div class="hud-panel left-panel" v-if="hasData">
-        <h3>🌡️ 全仓温度极值统计</h3>
+        <h3>🌡️💧 全仓温湿度极值统计</h3>
         <div class="stat-grid">
           <div class="stat-card">
-            <span class="layer-name">表层温度</span>
+            <span class="layer-name">表层：</span>
             <div class="stat-vals">
-              <span class="max">高: {{ formatTemp(stats.surface.max / 10) }}</span>
-              <span class="min">低: {{ formatTemp(stats.surface.min / 10) }}</span>
+              <span class="max">高: {{ formatTemp(stats.surface.maxTemp / 10, '℃') }} / {{
+                formatTemp(stats.surface.maxHumid / 10, '%') }}</span>
+              <span class="min">低: {{ formatTemp(stats.surface.minTemp / 10, '℃') }} / {{
+                formatTemp(stats.surface.minHumid / 10, '%') }}</span>
             </div>
           </div>
           <div class="stat-card">
-            <span class="layer-name">中上层温度</span>
+            <span class="layer-name">中上层：</span>
             <div class="stat-vals">
-              <span class="max">高: {{ formatTemp(stats.midUpper.max / 10) }}</span>
-              <span class="min">低: {{ formatTemp(stats.midUpper.min / 10) }}</span>
+              <span class="max">高: {{ formatTemp(stats.midUpper.maxTemp / 10, '℃') }} / {{
+                formatTemp(stats.midUpper.maxHumid / 10, '%') }}</span>
+              <span class="min">低: {{ formatTemp(stats.midUpper.minTemp / 10, '℃') }} / {{
+                formatTemp(stats.midUpper.minHumid / 10, '%') }}</span>
             </div>
           </div>
           <div class="stat-card">
-            <span class="layer-name">中下层温度</span>
+            <span class="layer-name">中下层：</span>
             <div class="stat-vals">
-              <span class="max">高: {{ formatTemp(stats.midLower.max / 10) }}</span>
-              <span class="min">低: {{ formatTemp(stats.midLower.min / 10) }}</span>
+              <span class="max">高: {{ formatTemp(stats.midLower.maxTemp / 10, '℃') }} / {{
+                formatTemp(stats.midLower.maxHumid / 10, '%') }}</span>
+              <span class="min">低: {{ formatTemp(stats.midLower.minTemp / 10, '℃') }} / {{
+                formatTemp(stats.midLower.minHumid / 10, '%') }}</span>
             </div>
           </div>
           <div class="stat-card">
-            <span class="layer-name">底层温度</span>
+            <span class="layer-name">底层：</span>
             <div class="stat-vals">
-              <span class="max">高: {{ formatTemp(stats.bottom.max / 10) }}</span>
-              <span class="min">低: {{ formatTemp(stats.bottom.min / 10) }}</span>
+              <span class="max">高: {{ formatTemp(stats.bottom.maxTemp / 10, '℃') }} / {{
+                formatTemp(stats.bottom.maxHumid / 10, '%') }}</span>
+              <span class="min">低: {{ formatTemp(stats.bottom.minTemp / 10, '℃') }} / {{
+                formatTemp(stats.bottom.minHumid / 10, '%') }}</span>
             </div>
           </div>
         </div>
+
 
         <div class="legend-box">
           <div class="legend-item"><span class="dot high"></span> 高温预警 (>35℃)</div>
@@ -88,10 +97,18 @@ const searchQuery = ref({ dateTime: '' })
 const hasData = ref(false)
 
 const createInitialStats = () => ({
-  surface: { min: 1000, max: -50 },
-  midUpper: { min: 1000, max: -50 },
-  midLower: { min: 1000, max: -50 },
-  bottom: { min: 1000, max: -50 }
+  // surface: { minTemp: 1000, maxTemp: -50, minHumid: 1000, maxHumid: -50 },
+  // midUpper: { minTemp: 1000, maxTemp: -50, minHumid: 1000, maxHumid: -50 },
+  // midLower: { minTemp: 1000, maxTemp: -50, minHumid: 1000, maxHumid: -50 },
+  // bottom: { minTemp: 1000, maxTemp: -50, minHumid: 1000, maxHumid: -50 }
+
+  // const currentStats = {
+  surface: { minTemp: Infinity, maxTemp: -Infinity, minHumid: Infinity, maxHumid: -Infinity },
+  midUpper: { minTemp: Infinity, maxTemp: -Infinity, minHumid: Infinity, maxHumid: -Infinity },
+  midLower: { minTemp: Infinity, maxTemp: -Infinity, minHumid: Infinity, maxHumid: -Infinity },
+  bottom: { minTemp: Infinity, maxTemp: -Infinity, minHumid: Infinity, maxHumid: -Infinity }
+  // }
+
 })
 const stats = ref(createInitialStats())
 
@@ -147,16 +164,16 @@ const createIdCardSprite = (text) => {
 }
 
 // 生成测温点小卡片（直接替代原来的小球）
-const createTempCardSprite = (tempVal, isHigh, isLow) => {
+const createTempCardSprite = (flag, cardVal, isHigh, isLow) => {
   const canvas = document.createElement('canvas')
   canvas.width = 160
   canvas.height = 54
   const ctx = canvas.getContext('2d')
 
   // 根据温度状态设置卡片背景色、边框色与文字色
-  let bgColor = 'rgba(15, 23, 42, 0.9)'
+  let bgColor = flag == 'temp' ? 'rgba(251, 146, 60, 0.9)' : 'rgba(52, 211, 153, 0.9)'
   let borderColor = '#10b981'
-  let textColor = '#34d300'
+  let textColor = '#000000'
 
   if (isHigh) {
     bgColor = 'rgba(185, 28, 28, 0.95)' // 高温红底
@@ -171,15 +188,16 @@ const createTempCardSprite = (tempVal, isHigh, isLow) => {
   drawRoundRect(ctx, 4, 4, 152, 46, 10)
   ctx.fillStyle = bgColor
   ctx.fill()
-  ctx.lineWidth = 3
   ctx.strokeStyle = borderColor
+  ctx.lineWidth = 3
   ctx.stroke()
 
   ctx.font = '35px arial'
   ctx.fillStyle = textColor
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(`${tempVal.toFixed(1)}℃`, 80, 28)
+  let tag = flag == 'temp' ? '℃' : '%'
+  ctx.fillText(`${cardVal.toFixed(1)}${tag}`, 80, 28)
 
   const texture = new THREE.CanvasTexture(canvas)
   const material = new THREE.SpriteMaterial({ map: texture, depthTest: false })
@@ -219,8 +237,8 @@ const init25DScene = () => {
     0.1,
     1000
   )
-  camera.position.set(72, 32, 28)
-  camera.lookAt(0, 6, 0)
+  camera.position.set(0, 32, 28)
+  camera.lookAt(0, 0, 0)
 
   renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setSize(width, height)
@@ -256,7 +274,7 @@ const init25DScene = () => {
 
   cableGroup = new THREE.Group()
   scene.add(cableGroup)
-
+  // scene.position.x += 7
   window.addEventListener('resize', onWindowResize)
 
   const animate = () => {
@@ -322,22 +340,26 @@ const renderCablesIn25D = (cache) => {
 
     // 2. 顶部电缆编号卡片
     const idCard = createIdCardSprite(`#${cableIdx + 1}`)
-    idCard.position.set(posX, rodHeight + 2.5, posZ)
+    idCard.position.set(posX, rodHeight + 4.5, posZ)
     cableGroup.add(idCard)
     let cardHeight = rodHeight + 1
     // 3. 直接在 4 个测温点位置挂载温度小卡片
     for (let layer = 0; layer < 4; layer++) {
       const rawVal = cache[`temp${cableIdx * 4 + layer}`]
+      const rawHumid = cache[`humid${cableIdx * 4 + layer}`]
       if (rawVal === undefined || isNaN(rawVal)) continue
 
       const tempVal = Number(rawVal) / 10
+      const humidVal = Number(rawHumid) / 10
       const isHigh = tempVal > 35.0
       const isLow = tempVal < 5.0
       cardHeight = cardHeight - 1.6
-      const tempCard = createTempCardSprite(tempVal, isHigh, isLow)
+      const tempCard = createTempCardSprite('temp', tempVal, isHigh, isLow)
       tempCard.position.set(posX - 1.9, cardHeight, posZ)
-      const humidCard = tempCard.clone()
-      humidCard.position.x += 3.9
+      // const humidCard = tempCard.clone()
+      const humidCard = createTempCardSprite('humid', humidVal, isHigh, isLow)
+      humidCard.position.set(posX + 1.9, cardHeight, posZ)
+      // humidCard.position.x += 3.9
       cableGroup.add(tempCard, humidCard)
     }
   }
@@ -400,6 +422,11 @@ const fetchTemperatureData = async (formattedTime = '') => {
       }
     })
     const data = response.data || {}
+    // const data = {
+    //   'temp0': 138, 'temp1': 130, 'temp2': 130, 'temp3': 126, 'temp4': 136, 'temp5': 129, 'temp6': 128, 'temp7': 126, 'temp8': 133, 'temp9': 130, 'temp10': 129, 'temp11': 126, 'temp12': 134, 'temp13': 128, 'temp14': 127, 'temp15': 126, 'temp16': 135, 'temp17': 130, 'temp18': 127, 'temp19': 129, 'temp20': 134, 'temp21': 126, 'temp22': 123, 'temp23': 121, 'temp24': 137, 'temp25': 129, 'temp26': 123, 'temp27': 122, 'temp28': 132, 'temp29': 130, 'temp30': 123, 'temp31': 121, 'temp32': 135, 'temp33': 131, 'temp34': 129, 'temp35': 128, 'temp36': 138, 'temp37': 130, 'temp38': 125, 'temp39': 122, 'temp40': 134, 'temp41': 126, 'temp42': 122, 'temp43': 115, 'temp44': 134, 'temp45': 131, 'temp46': 124, 'temp47': 121, 'temp48': 133, 'temp49': 132, 'temp50': 132, 'temp51': 131, 'temp52': 133, 'temp53': 129, 'temp54': 122, 'temp55': 117, 'temp56': 130, 'temp57': 130, 'temp58': 123, 'temp59': 122, 'temp60': 132, 'temp61': 129, 'temp62': 129, 'temp63': 127, 'temp64': 134, 'temp65': 134, 'temp66': 133, 'temp67': 132, 'temp68': 133, 'temp69': 135, 'temp70': 132, 'temp71': 131, 'temp72': 132, 'temp73': 126, 'temp74': 126, 'temp75': 122, 'temp76': 132, 'temp77': 128, 'temp78': 122, 'temp79': 115, 'temp80': 132, 'temp81': 125, 'temp82': 124, 'temp83': 118, 'temp84': 131, 'temp85': 129, 'temp86': 124, 'temp87': 120, 'temp88': 131, 'temp89': 129, 'temp90': 121, 'temp91': 122, 'temp92': 129, 'temp93': 125, 'temp94': 123, 'temp95': 124, 'temp96': 136, 'temp97': 129, 'temp98': 122, 'temp99': 124, 'temp100': 137, 'temp101': 129, 'temp102': 123, 'temp103': 121, 'temp104': 135, 'temp105': 127, 'temp106': 124, 'temp107': 126, 'temp108': 136, 'temp109': 129, 'temp110': 123, 'temp111': 122, 'temp112': 134, 'temp113': 130, 'temp114': 123, 'temp115': 123, 'temp116': 138, 'temp117': 128, 'temp118': 122, 'temp119': 124, 'temp120': 137, 'temp121': 129, 'temp122': 128, 'temp123': 123, 'temp124': 134, 'temp125': 127, 'temp126': 126, 'temp127': 130, 'temp128': 133, 'temp129': 129, 'temp130': 127, 'temp131': 139, 'temp132': 135, 'temp133': 128, 'temp134': 132, 'temp135': 131, 'temp136': 135, 'temp137': 128, 'temp138': 129, 'temp139': 127,
+    //   'humid0': 778, 'humid1': 760, 'humid2': 130, 'humid3': 126, 'humid4': 136, 'humid5': 129, 'humid6': 128, 'humid7': 126, 'humid8': 133, 'humid9': 130, 'humid10': 129, 'humid11': 126, 'humid12': 134, 'humid13': 128, 'humid14': 127, 'humid15': 126, 'humid16': 135, 'humid17': 130, 'humid18': 127, 'humid19': 129, 'humid20': 134, 'humid21': 126, 'humid22': 123, 'humid23': 121, 'humid24': 137, 'humid25': 129, 'humid26': 123, 'humid27': 122, 'humid28': 132, 'humid29': 130, 'humid30': 123, 'humid31': 121, 'humid32': 135, 'humid33': 131, 'humid34': 129, 'humid35': 128, 'humid36': 138, 'humid37': 130, 'humid38': 125, 'humid39': 122, 'humid40': 134, 'humid41': 126, 'humid42': 122, 'humid43': 115, 'humid44': 134, 'humid45': 131, 'humid46': 124, 'humid47': 121, 'humid48': 133, 'humid49': 132, 'humid50': 132, 'humid51': 131, 'humid52': 133, 'humid53': 129, 'humid54': 122, 'humid55': 117, 'humid56': 130, 'humid57': 130, 'humid58': 123, 'humid59': 122, 'humid60': 132, 'humid61': 129, 'humid62': 129, 'humid63': 127, 'humid64': 134, 'humid65': 134, 'humid66': 133, 'humid67': 132, 'humid68': 133, 'humid69': 135, 'humid70': 132, 'humid71': 131, 'humid72': 132, 'humid73': 126, 'humid74': 126, 'humid75': 122, 'humid76': 132, 'humid77': 128, 'humid78': 122, 'humid79': 115, 'humid80': 132, 'humid81': 125, 'humid82': 124, 'humid83': 118, 'humid84': 131, 'humid85': 129, 'humid86': 124, 'humid87': 120, 'humid88': 131, 'humid89': 129, 'humid90': 121, 'humid91': 122, 'humid92': 129, 'humid93': 125, 'humid94': 123, 'humid95': 124, 'humid96': 136, 'humid97': 129, 'humid98': 122, 'humid99': 124, 'humid100': 137, 'humid101': 129, 'humid102': 123, 'humid103': 121, 'humid104': 135, 'humid105': 127, 'humid106': 124, 'humid107': 126, 'humid108': 136, 'humid109': 129, 'humid110': 123, 'humid111': 122, 'humid112': 134, 'humid113': 130, 'humid114': 123, 'humid115': 123, 'humid116': 138, 'humid117': 128, 'humid118': 122, 'humid119': 124, 'humid120': 137, 'humid121': 129, 'humid122': 128, 'humid123': 123, 'humid124': 134, 'humid125': 127, 'humid126': 126, 'humid127': 130, 'humid128': 133, 'humid129': 129, 'humid130': 127, 'humid131': 139, 'humid132': 135, 'humid133': 128, 'humid134': 132, 'humid135': 131, 'humid136': 135, 'humid137': 128, 'humid138': 129, 'humid139': 127,
+    //   'timestamp': '2026-12-09T06:47:23.263123Z'
+    // }
     if (data['timestamp']) {
       localTime.value = (new Date(data['timestamp'].replace(' ', 'T'))).toLocaleString("zh-CN", { hour12: false })
       console.log('date time,', data['timestamp'], 'local time', localTime.value)
@@ -407,22 +434,54 @@ const fetchTemperatureData = async (formattedTime = '') => {
     const currentStats = createInitialStats()
     for (let i = 0; i < 140; i++) {
       const tempCell = data[`temp${i}`]
-      if (tempCell === undefined || isNaN(tempCell)) continue
+      const humidCell = data[`humid${i}`]
+
+      const isTempValid = tempCell !== undefined && tempCell !== null && !isNaN(tempCell)
+      const isHumidValid = humidCell !== undefined && humidCell !== null && !isNaN(humidCell)
+
+      // 如果当前点位的温度和湿度都无效，再跳过
+      if (!isTempValid && !isHumidValid) continue
+
       const mod = i % 4
       if (mod === 0) {
-        currentStats.surface.min = Math.min(currentStats.surface.min, tempCell)
-        currentStats.surface.max = Math.max(currentStats.surface.max, tempCell)
+        if (isTempValid) {
+          currentStats.surface.minTemp = Math.min(currentStats.surface.minTemp, tempCell)
+          currentStats.surface.maxTemp = Math.max(currentStats.surface.maxTemp, tempCell)
+        }
+        if (isHumidValid) {
+          currentStats.surface.minHumid = Math.min(currentStats.surface.minHumid, humidCell)
+          currentStats.surface.maxHumid = Math.max(currentStats.surface.maxHumid, humidCell)
+        }
       } else if (mod === 1) {
-        currentStats.midUpper.min = Math.min(currentStats.midUpper.min, tempCell)
-        currentStats.midUpper.max = Math.max(currentStats.midUpper.max, tempCell)
+        if (isTempValid) {
+          currentStats.midUpper.minTemp = Math.min(currentStats.midUpper.minTemp, tempCell)
+          currentStats.midUpper.maxTemp = Math.max(currentStats.midUpper.maxTemp, tempCell)
+        }
+        if (isHumidValid) {
+          currentStats.midUpper.minHumid = Math.min(currentStats.midUpper.minHumid, humidCell)
+          currentStats.midUpper.maxHumid = Math.max(currentStats.midUpper.maxHumid, humidCell)
+        }
       } else if (mod === 2) {
-        currentStats.midLower.min = Math.min(currentStats.midLower.min, tempCell)
-        currentStats.midLower.max = Math.max(currentStats.midLower.max, tempCell)
+        if (isTempValid) {
+          currentStats.midLower.minTemp = Math.min(currentStats.midLower.minTemp, tempCell)
+          currentStats.midLower.maxTemp = Math.max(currentStats.midLower.maxTemp, tempCell)
+        }
+        if (isHumidValid) {
+          currentStats.midLower.minHumid = Math.min(currentStats.midLower.minHumid, humidCell)
+          currentStats.midLower.maxHumid = Math.max(currentStats.midLower.maxHumid, humidCell)
+        }
       } else if (mod === 3) {
-        currentStats.bottom.min = Math.min(currentStats.bottom.min, tempCell)
-        currentStats.bottom.max = Math.max(currentStats.bottom.max, tempCell)
+        if (isTempValid) {
+          currentStats.bottom.minTemp = Math.min(currentStats.bottom.minTemp, tempCell)
+          currentStats.bottom.maxTemp = Math.max(currentStats.bottom.maxTemp, tempCell)
+        }
+        if (isHumidValid) {
+          currentStats.bottom.minHumid = Math.min(currentStats.bottom.minHumid, humidCell)
+          currentStats.bottom.maxHumid = Math.max(currentStats.bottom.maxHumid, humidCell)
+        }
       }
     }
+
     stats.value = currentStats
     renderCablesIn25D(data)
   } catch (err) {
@@ -447,8 +506,8 @@ const resetSearch = () => {
   searchQuery.value.dateTime = ''
   fetchTemperatureData()
 }
-const formatTemp = (val) => {
-  return val !== undefined && val !== null && !isNaN(val) ? `${Number(val).toFixed(1)} ℃` : '--'
+const formatTemp = (val, sign) => {
+  return val !== undefined && val !== null && !isNaN(val) ? `${Number(val).toFixed(1)}` + sign : '--'
 }
 onMounted(() => {
   init25DScene()
@@ -611,7 +670,7 @@ button:disabled {
   position: absolute;
   top: 20px;
   left: 20px;
-  width: 160px;
+  width: 166px;
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid #334155;
   border-radius: 8px;
@@ -633,7 +692,7 @@ button:disabled {
 
 .stat-card {
   background: rgba(30, 41, 59, 0.7);
-  padding: 8px 10px;
+  padding: 8px 6px;
   border-radius: 6px;
   display: flex;
   justify-content: space-between;
@@ -644,7 +703,7 @@ button:disabled {
 .stat-vals {
   display: flex;
   flex-direction: column;
-  text-align: right;
+  text-align: left;
   font-size: 12px;
 }
 
@@ -685,7 +744,7 @@ button:disabled {
 }
 
 .dot.normal {
-  background: #10b981;
+  background: rgb(251, 146, 60);
 }
 
 .dot.low {
