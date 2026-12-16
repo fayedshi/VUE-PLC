@@ -118,8 +118,8 @@ export const useWindowControlStore = defineStore('windowControl', () => {
 
     const buildWindowList = ((config) => {
         let subConfig = config['window_fan_mapping']
-        let fanWinLocList = subConfig['fan_win_loc']
-        let fanWindowRange = subConfig?.['window_src'] || []
+        let fanWinLocList = subConfig?.['fan_win_loc']
+        let fanWindowRange = subConfig?.['window_src']
         // if (subConfig) {
         //     delete subConfig.window_src
         // }
@@ -144,8 +144,7 @@ export const useWindowControlStore = defineStore('windowControl', () => {
         let simpleWindowRange = config['simple_window'] || []
         const simpleWindowList = reactive([])
         const windowStateList = reactive([])
-        const fanStart = subConfig['fan_start']
-        const valveList = subConfig['valve_list']
+
         let fanIdx = 0, valveIndex = 0;
         // merge simple windows
         let globalWinIdx = 0
@@ -155,18 +154,22 @@ export const useWindowControlStore = defineStore('windowControl', () => {
 
         // build mapping for fanwindow and valve
         console.log('fanWinLocList,', fanWinLocList)
-        for (let fanWinId = fanWindowRange[0], j = 0; fanWinId <= fanWindowRange[1]; fanWinId++, j++) {
-            // fanWindowRange.forEach((fanWinId) => {
-            const fanWindow = { id: fanWinId, status: -1, index: globalWinIdx++, fan: null, valve: null }
-            // console.log('adding to final array: ', fanWindow)
-            // if (winId == fanWinSrcIds[j]) {
-            fanWindow['fan'] = { id: fanStart + fanIdx, index: fanIdx, status: -1 }
-            if (valveList[fanIdx] != -1) {
-                fanWindow['valve'] = { id: valveList[fanIdx], index: valveIndex++, status: -1 }
+        if (fanWindowRange) {
+            const fanStart = subConfig['fan_start']
+            const valveList = subConfig['valve_list']
+            for (let fanWinId = fanWindowRange[0], j = 0; fanWinId <= fanWindowRange[1]; fanWinId++, j++) {
+                // fanWindowRange.forEach((fanWinId) => {
+                const fanWindow = { id: fanWinId, status: -1, index: globalWinIdx++, fan: null, valve: null }
+                // console.log('adding to final array: ', fanWindow)
+                // if (winId == fanWinSrcIds[j]) {
+                fanWindow['fan'] = { id: fanStart + fanIdx, index: fanIdx, status: -1 }
+                if (valveList[fanIdx] != -1) {
+                    fanWindow['valve'] = { id: valveList[fanIdx], index: valveIndex++, status: -1 }
+                }
+                fanIdx++
+                // allocate fan-window to resepective location
+                windowStateList[fanWinLocList[j]] = fanWindow
             }
-            fanIdx++
-            // allocate fan-window to resepective location
-            windowStateList[fanWinLocList[j]] = fanWindow
         }
 
         console.log('simple winds:', simpleWindowList, ' winidx: ', globalWinIdx)
