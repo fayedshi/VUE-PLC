@@ -10,7 +10,7 @@
                     <el-icon v-else class="title-icon">
                         <Grid />
                     </el-icon>
-                    <span>{{ data.fan ? '风机窗' : '自然窗' }} #{{ seqNo }}</span>
+                    <span class="title" :class="data.fan ? 'is-fan' : ''">{{ data.fan ? '风机窗' : '自然窗' }} #{{ seqNo }}</span>
                 </span>
                 <el-tag :class="['status-badge', `status-${data.status}`]" size="small">
                     {{ formatStatus('window', data.status) }}
@@ -183,6 +183,8 @@ const getBlowerTagType = (status) => {
     align-items: center;
 }
 
+
+
 .card-header .title {
     font-size: 15px;
     font-weight: 600;
@@ -191,6 +193,20 @@ const getBlowerTagType = (status) => {
     align-items: center;
     gap: 6px;
 }
+
+/* 风机窗背景色（示例：淡蓝色） */
+.title.is-fan {
+    background-color: #78abe9;
+    /* color: #409eff; */
+    /* 可选：同步调整文字和图标颜色 */
+}
+
+/* 自然窗背景色（示例：淡绿色） */
+/* .title.is-natural {
+    background-color: #f0f9eb;
+    color: #67c23a;
+    可选：同步调整文字和图标颜色
+} */
 
 .title-icon {
     color: #3b82f6;
