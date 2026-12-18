@@ -490,6 +490,13 @@ const loadMovingMeshes = ((devType, fbx) => {
       console.log('发现窗户部件:', child.name, 'parent:', parentName)
       // 收集需要动的部件
       if (movingMeshesSet.has(child.name)) {
+        child.material = new THREE.MeshStandardMaterial({
+          color: 0xe8ecf2,        // 调亮基础色，偏向冷白银，避免发灰
+          metalness: 0.92,        // 拉高金属度，增强金属特征
+          roughness: 0.18,        // 降低粗糙度，让高光更锐利、反光更强
+          envMapIntensity: 1.5,   // 增强环境反射强度，让金属表面更亮眼
+          side: THREE.DoubleSide
+        })
         console.log('adding child', child)
         movingParts.push(child)
       }

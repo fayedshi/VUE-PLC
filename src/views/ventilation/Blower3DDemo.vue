@@ -74,7 +74,7 @@ const initThree = () => {
 
 
   renderer = new THREE.WebGLRenderer({ antialias: true })
-  renderer.setSize(canvasContainer.value.clientWidth, 500)
+  renderer.setSize(canvasContainer.value.clientWidth, 600)
   canvasContainer.value.appendChild(renderer.domElement)
 
   const ambientLight = new THREE.AmbientLight(0xffffff, 0.8)
@@ -137,7 +137,7 @@ const loadWindowModel = () => {
 
   windowGroup = new THREE.Group()
 
-  loader.load('/asset/fan_window.fbx', (fbxObject) => {
+  loader.load('/asset/damper_blower.fbx', (fbxObject) => {
     const size = 0.02
     fbxObject.scale.set(size, size, size)
 
@@ -165,26 +165,28 @@ const loadWindowModel = () => {
       if (child.isMesh) {
         const parentName = child.parent ? child.parent.name : null
         console.log('发现窗户部件:', child.name, 'parent:', parentName)
-
         // 收集需要动的部件
         if (
           [
-            // 'Window_Animated_BaseUpper_V1',
-            // 'Window_Animated_V1',
-            // 'Window_Animated_Handle_V1',
-            // 'Window_Animated_BaseLower_V1'
-            'v',
-            'v2',
-            '0_2',
-            '2',
-            'BT_DLSZD_03',
-
-            'BT_RJCHY_01_02',
-            'BT_RJCHY_01_02_instance'
+            // 'v',
+            // 'v2',
+            // '0_2',
+            // '2',
+            // 'BT_DLSZD_03',
+            // 'BT_RJCHY_01_02',
+            // 'BT_RJCHY_01_02_instance'
             // 'L',
             // 'BT_DDWC_RJ50_01_00',
+            'g1', 'g2', 'k', 'd1', 'd2', 'd3'
           ].includes(child.name)
         ) {
+          child.material = new THREE.MeshStandardMaterial({
+            color: 0xe8ecf2,        // 调亮基础色，偏向冷白银，避免发灰
+            metalness: 0.92,        // 拉高金属度，增强金属特征
+            roughness: 0.18,        // 降低粗糙度，让高光更锐利、反光更强
+            envMapIntensity: 1.5,   // 增强环境反射强度，让金属表面更亮眼
+            side: THREE.DoubleSide
+          })
           movingParts.push(child)
         }
         else if (child.name === 'fengshan') {
@@ -197,10 +199,7 @@ const loadWindowModel = () => {
         }
       }
     })
-
-
     fbxObject.add(windowGroup)
-
     // 将运动部件安全吸附到运动组
     movingParts.forEach((part) => {// 这些part原来就在fbxobject中，fbxobject开始上移2，这些part坐标继承了fbx的坐标，也会变
       windowGroup.attach(part)
@@ -321,13 +320,12 @@ onBeforeUnmount(() => {
 <style scoped>
 .window-container {
   width: 100%;
-  max-width: 800px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
 .canvas-container {
   width: 100%;
-  height: 400px;
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
