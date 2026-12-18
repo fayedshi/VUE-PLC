@@ -237,7 +237,7 @@ const init25DScene = () => {
     0.1,
     1000
   )
-  camera.position.set(0, 32, 28)
+  camera.position.set(13, 70, 58)
   camera.lookAt(0, 0, 0)
 
   renderer = new THREE.WebGLRenderer({ antialias: true })
