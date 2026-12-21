@@ -175,14 +175,16 @@ const createTempCardSprite = (flag, cardVal, isHigh, isLow) => {
   let borderColor = '#10b981'
   let textColor = '#000000'
 
-  if (isHigh) {
-    bgColor = 'rgba(185, 28, 28, 0.95)' // 高温红底
-    borderColor = '#fca5a5'
-    textColor = '#ffffff'
-  } else if (isLow) {
-    bgColor = 'rgba(3, 105, 161, 0.95)' // 低温蓝底
-    borderColor = '#7dd3fc'
-    textColor = '#ffffff'
+  if (flag == 'temp') {
+    if (isHigh) {
+      bgColor = 'rgba(185, 28, 28, 0.95)' // 高温红底
+      borderColor = '#fca5a5'
+      textColor = '#ffffff'
+    } else if (isLow) {
+      bgColor = 'rgba(3, 105, 161, 0.95)' // 低温蓝底
+      borderColor = '#7dd3fc'
+      textColor = '#ffffff'
+    }
   }
 
   drawRoundRect(ctx, 4, 4, 152, 46, 10)
